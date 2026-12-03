@@ -1,4 +1,3 @@
     Blocking waiting for file lock on package cache
-    Blocking waiting for file lock on package cache
-    Blocking waiting for file lock on package cache
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.48s
+    Checking bench-leptos v0.1.0 (/Users/zahinafsar/Work/topcoat-vs-leptos/leptos)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.28s

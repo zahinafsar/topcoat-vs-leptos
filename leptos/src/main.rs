@@ -1,9 +1,13 @@
 use leptos::prelude::*;
+use mimalloc::MiMalloc;
 use leptos_axum::{LeptosRoutes, generate_route_list};
 use leptos_router::{
     components::{Route, Router, Routes},
     path,
 };
+
+#[global_allocator]
+static GLOBAL: MiMalloc = MiMalloc;
 
 #[component]
 fn Row(index: u32) -> impl IntoView {
@@ -34,14 +38,13 @@ fn App() -> impl IntoView {
     }
 }
 
-fn shell(options: LeptosOptions) -> impl IntoView {
+fn shell() -> impl IntoView {
     view! {
         <!DOCTYPE html>
         <html lang="en">
             <head>
                 <meta charset="utf-8" />
                 <title>"SSR benchmark"</title>
-                <HydrationScripts options />
             </head>
             <body>
                 <App />
@@ -57,15 +60,12 @@ fn required_env(name: &str) -> String {
     }
 }
 
-#[tokio::main]
+#[tokio::main(flavor = "current_thread")]
 async fn main() {
     let options = LeptosOptions::builder().output_name("bench-leptos").build();
     let routes = generate_route_list(App);
     let app = axum::Router::new()
-        .leptos_routes(&options, routes, {
-            let options = options.clone();
-            move || shell(options.clone())
-        })
+        .leptos_routes(&options, routes, shell)
         .with_state(options);
     let address = format!("{}:{}", required_env("HOST"), required_env("PORT"));
     let listener = tokio::net::TcpListener::bind(address).await.unwrap();

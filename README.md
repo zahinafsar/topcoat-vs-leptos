@@ -5,8 +5,8 @@ A minimal server-side rendering (SSR) benchmark of three web frameworks. Each on
 | Framework | Version | Language | Setup |
 |---|---|---|---|
 | [Topcoat](https://github.com/tokio-rs/topcoat) | 0.12.1 | Rust | `module_router!` with `#[page]` and `#[component]` |
-| [Leptos](https://github.com/leptos-rs/leptos) | 0.8.23 | Rust | `leptos_axum` + `leptos_router`, HTML shell with hydration scripts |
-| [Ziex](https://ziex.dev) | 0.1.0 | Zig 0.17.0 | File-based router (`app/pages/page.zx`) |
+| [Leptos](https://github.com/leptos-rs/leptos) | 0.8.23 | Rust | `leptos_axum` + `leptos_router`, plain HTML shell |
+| [Ziex](https://ziex.dev) | 0.2.0-dev | Zig 0.17.0 | File-based router (`app/pages/page.zx`) |
 
 ## The test
 
@@ -22,35 +22,41 @@ All three loop over `0..1000` inside the template. Every request renders the pag
 
 | App | Req/s | p50 ms | p99 ms | CPU μs/request | Idle RSS | Peak RSS | Page size |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| **Leptos** | **3,458** | **17.47** | **22.57** | **289.5** | 3.7 MB | 5.8 MB | 56.3 KB |
-| Ziex | 1,635 | 38.24 | 52.97 | 614.4 | 3.0 MB | 4.9 MB | 52.5 KB |
-| Topcoat | 1,387 | 46.39 | 62.66 | 722.7 | 3.8 MB | 7.2 MB | 52.4 KB |
+| **Leptos** | **7,872** | **7.61** | 14.86 | **127.0** | 11.1 MB | 25.1 MB | 55.5 KB |
+| Ziex | 7,328 | 8.58 | **10.83** | 136.5 | 5.7 MB | **6.0 MB** | 52.8 KB |
+| Topcoat | 1,887 | 33.04 | 60.89 | 530.0 | **3.8 MB** | 7.3 MB | 52.4 KB |
 
 All requests returned `200 OK`.
 
-- **Leptos** is the fastest: about 2.1x Ziex and 2.5x Topcoat in requests per second, and it uses the least CPU per request.
-- **Ziex** is about 18% faster than **Topcoat** and uses the least memory.
-- Memory use is small for all three, under 8 MB at peak.
-- Leptos pages are a bit larger because of its hydration markers and scripts.
+- **Leptos and Ziex are close.** Leptos handles about 7% more requests per second, which is within the run-to-run noise. Ziex has the lower p99 latency.
+- **Topcoat is far behind:** Leptos and Ziex each serve about 4x as many requests and use about a quarter of the CPU per request. Topcoat also runs without the build and runtime tuning the other two use (see Setup).
+- **Ziex uses the least memory under load.** Leptos has the highest idle and peak memory, mostly because of mimalloc, which reserves memory up front.
+- Leptos pages are a bit larger because of its hydration markers.
 
 ## Setup
 
 - Docker Desktop on Apple Silicon. The Docker VM has 2 CPUs and 4 GB of RAM.
-- All three apps are built and run on `debian:bookworm-slim` (Debian 12) and linked against glibc 2.36.
+- All three apps are built and run on `debian:bookworm-slim` (Debian 12).
 - Each app runs alone in its own container, pinned to 1 CPU (`--cpuset-cpus 1`) with a 512 MB memory limit.
 - The load generator, [oha](https://github.com/hatoo/oha), runs in a separate container pinned to the other CPU and shares the app's network namespace.
 - Load: 64 connections, a 5 s warmup, then 20 s measured.
-- Builds:
-  - Rust: `--release` with `lto = "fat"` and `codegen-units = 1`.
-  - Zig: `--release=fast -Dcpu=baseline -Dtarget=<arch>-linux-gnu.2.36`.
+- Builds and runtime:
+
+| App | Build | Allocator | Runtime |
+|---|---|---|---|
+| Topcoat | `--release`, `lto = "fat"`, `codegen-units = 1`, generic CPU | glibc malloc | Tokio multi-threaded |
+| Leptos | `--release`, `lto = "fat"`, `codegen-units = 1`, `-C target-cpu=native` | mimalloc | Tokio `current_thread` |
+| Ziex | `zig build zx -- build --release=fast`, native CPU | Ziex default | Ziex default |
+
 - CPU time comes from the container's cgroup (`cpu.stat`). Memory is the server process's `VmRSS` when idle and `VmHWM` at peak.
 
 ## Caveats
 
-- **These numbers come from a single run.** With no code changes, results have moved by up to about 30% between runs, depending on how busy the host machine is. Compare apps within the same run only. The Leptos lead has been consistent across runs. Ziex and Topcoat are closer, and their order has changed in earlier runs.
+- **These numbers come from a single run.** With no code changes, results move by up to about 20% between runs, depending on how busy the host machine is. Compare apps within the same run only. Leptos and Ziex trade first place between runs. Topcoat is consistently last.
+- **Tuning is not equal.** Leptos and Ziex are built for the native CPU, and Leptos also uses mimalloc and a single-threaded runtime. Topcoat uses its defaults. Native CPU builds only run on CPUs like the one that built the image.
 - **One CPU per app,** because Docker had only 2 CPUs. Results on more cores may differ.
 - **Many tiny components.** This page stresses per-component overhead. Pages with fewer, larger components, routing or data loading can rank the frameworks differently.
-- **Framework defaults are kept.** Each app uses its default memory allocator. Leptos adds hydration scripts and Ziex adds its client runtime. The load test requests only the HTML, so no client code runs.
+- **HTML only.** Leptos serves the page without hydration scripts. Ziex adds its client runtime. The load test requests only the HTML, so no client code runs.
 
 ## Layout
 

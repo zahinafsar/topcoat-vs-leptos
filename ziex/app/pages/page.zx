@@ -1,6 +1,6 @@
-pub fn Page(ctx: zx.PageContext) zx.Component {
+pub fn Page() zx.Component {
     return (
-        <html @allocator={ctx.arena} lang="en">
+        <html lang="en">
             <head>
                 <meta charset="utf-8" />
                 <title>SSR benchmark</title>
@@ -9,7 +9,7 @@ pub fn Page(ctx: zx.PageContext) zx.Component {
                 <h1>Items</h1>
                 <ul>
                     {for (0..1000) |index| (
-                        <Row index={@as(u32, @intCast(index))} />
+                        <Row index={index} />
                     )}
                 </ul>
             </body>
@@ -19,9 +19,9 @@ pub fn Page(ctx: zx.PageContext) zx.Component {
 
 const RowProps = struct { index: u32 };
 
-fn Row(allocator: zx.Allocator, props: RowProps) zx.Component {
+fn Row(props: RowProps) zx.Component {
     return (
-        <li @allocator={allocator} class="item">
+        <li class="item">
             <span>Item {props.index}</span>
             <b>{props.index * 3}</b>
         </li>

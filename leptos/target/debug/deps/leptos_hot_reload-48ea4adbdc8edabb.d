@@ -1,0 +1,9 @@
+/Users/zahinafsar/Work/topcoat-vs-leptos/leptos/target/debug/deps/leptos_hot_reload-48ea4adbdc8edabb.d: /Users/zahinafsar/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_hot_reload-0.8.7/src/lib.rs /Users/zahinafsar/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_hot_reload-0.8.7/src/diff.rs /Users/zahinafsar/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_hot_reload-0.8.7/src/node.rs /Users/zahinafsar/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_hot_reload-0.8.7/src/parsing.rs /Users/zahinafsar/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_hot_reload-0.8.7/src/patch.js
+
+/Users/zahinafsar/Work/topcoat-vs-leptos/leptos/target/debug/deps/libleptos_hot_reload-48ea4adbdc8edabb.rmeta: /Users/zahinafsar/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_hot_reload-0.8.7/src/lib.rs /Users/zahinafsar/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_hot_reload-0.8.7/src/diff.rs /Users/zahinafsar/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_hot_reload-0.8.7/src/node.rs /Users/zahinafsar/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_hot_reload-0.8.7/src/parsing.rs /Users/zahinafsar/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_hot_reload-0.8.7/src/patch.js
+
+/Users/zahinafsar/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_hot_reload-0.8.7/src/lib.rs:
+/Users/zahinafsar/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_hot_reload-0.8.7/src/diff.rs:
+/Users/zahinafsar/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_hot_reload-0.8.7/src/node.rs:
+/Users/zahinafsar/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_hot_reload-0.8.7/src/parsing.rs:
+/Users/zahinafsar/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/leptos_hot_reload-0.8.7/src/patch.js:

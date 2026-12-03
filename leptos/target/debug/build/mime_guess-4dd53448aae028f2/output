@@ -1,0 +1,1 @@
+cargo:rustc-env=MIME_TYPES_GENERATED_PATH=/Users/zahinafsar/Work/topcoat-vs-leptos/leptos/target/debug/build/mime_guess-4dd53448aae028f2/out/mime_types_generated.rs

@@ -1,0 +1,36 @@
+pub fn Page(ctx: zx.PageContext) zx.Component {
+    var indexes: [1000]u32 = undefined;
+    for (&indexes, 0..) |*slot, i| {
+        slot.* = @intCast(i);
+    }
+    const rows = ctx.arena.dupe(u32, &indexes) catch @panic("OOM");
+    return (
+        <html @allocator={ctx.arena} lang="en">
+            <head>
+                <meta charset="utf-8" />
+                <title>SSR benchmark</title>
+            </head>
+            <body>
+                <h1>Items</h1>
+                <ul>
+                    {for (rows) |index| (
+                        <Row index={index} />
+                    )}
+                </ul>
+            </body>
+        </html>
+    );
+}
+
+const RowProps = struct { index: u32 };
+
+fn Row(allocator: zx.Allocator, props: RowProps) zx.Component {
+    return (
+        <li @allocator={allocator} class="item">
+            <span>Item {props.index}</span>
+            <b>{props.index * 3}</b>
+        </li>
+    );
+}
+
+const zx = @import("zx");

@@ -1,9 +1,4 @@
 pub fn Page(ctx: zx.PageContext) zx.Component {
-    var indexes: [1000]u32 = undefined;
-    for (&indexes, 0..) |*slot, i| {
-        slot.* = @intCast(i);
-    }
-    const rows = ctx.arena.dupe(u32, &indexes) catch @panic("OOM");
     return (
         <html @allocator={ctx.arena} lang="en">
             <head>
@@ -13,8 +8,8 @@ pub fn Page(ctx: zx.PageContext) zx.Component {
             <body>
                 <h1>Items</h1>
                 <ul>
-                    {for (rows) |index| (
-                        <Row index={index} />
+                    {for (0..1000) |index| (
+                        <Row index={@as(u32, @intCast(index))} />
                     )}
                 </ul>
             </body>

@@ -1,0 +1,6 @@
+target/
+zig-out/
+.zig-cache/
+zig-pkg/
+results/
+.DS_Store

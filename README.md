@@ -14,16 +14,26 @@ Each app serves `GET /` with the same page: a heading and a list of 1,000 rows. 
 
 ## Results
 
+Average of 3 runs:
+
 | App | Req/s | p50 ms | p99 ms | CPU μs/request | Idle RSS | Peak RSS | Page size |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| **Leptos** | **5,360** | **12.07** | **14.18** | **186.7** | 3.6 MB | 5.8 MB | 56.3 KB |
-| Topcoat | 2,571 | 24.54 | 32.11 | 389.6 | 3.8 MB | 7.3 MB | 52.4 KB |
-| Ziex | 2,064 | 30.27 | 42.00 | 486.3 | 3.4 MB | 5.3 MB | 52.5 KB |
+| **Leptos** | **5,319** | **12.13** | **14.15** | **188.2** | 3.7 MB | 5.8 MB | 56.3 KB |
+| Topcoat | 2,200 | 29.29 | 42.28 | 461.7 | 3.8 MB | 7.2 MB | 52.4 KB |
+| Ziex | 2,091 | 30.29 | 42.22 | 480.9 | 3.4 MB | 5.3 MB | 52.5 KB |
 
 All requests returned `200 OK`.
 
-- **Leptos** is about 2x faster than Topcoat and 2.6x faster than Ziex, and it uses the least CPU per request.
-- **Topcoat** and **Ziex** are close to each other. Their order changed between runs (see Caveats).
+Req/s of each run:
+
+| App | Run 1 | Run 2 | Run 3 | Average |
+|---|---:|---:|---:|---:|
+| Leptos | 5,360 | 5,190 | 5,406 | **5,319** |
+| Topcoat | 2,571 | 1,988 | 2,041 | **2,200** |
+| Ziex | 2,064 | 1,992 | 2,216 | **2,091** |
+
+- **Leptos** is about 2.4x faster than Topcoat and 2.5x faster than Ziex, and it uses the least CPU per request. Its result is stable across runs (within 4%).
+- **Topcoat** is about 5% ahead of **Ziex** on average, which is smaller than the run-to-run noise, so the two are effectively tied (see Caveats).
 - Memory use is small for all three (under 8 MB at peak).
 - Leptos pages are slightly larger because of its hydration markers and scripts.
 
@@ -38,7 +48,7 @@ All requests returned `200 OK`.
 
 ## Caveats
 
-- **Single run per app.** Between two runs, Topcoat went from 1,991 to 2,571 req/s and Ziex from 2,319 to 2,064 with no code changes. The Leptos lead is well outside that noise; the Topcoat and Ziex order is not.
+- **Run-to-run noise.** With no code changes, Topcoat ranged from 1,988 to 2,571 req/s and Ziex from 1,992 to 2,216. The Leptos lead is well outside that noise; the Topcoat and Ziex order is not.
 - **Only one CPU per app** because Docker had 2 CPUs. Results on more cores may differ.
 - **Many tiny components.** This page stresses per-component overhead. A page with fewer, larger components, or with routing and data loading, can rank the frameworks differently.
 - Every framework uses its default allocator and its default client-side extras: Leptos hydration scripts and Ziex's injected client runtime. No client code is loaded during the test, since only the HTML is requested.

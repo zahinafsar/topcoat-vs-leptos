@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-APPS=(topcoat leptos ziex)
+APPS=(topcoat leptos)
 WARMUP=5s
 DURATION=20s
 CONNECTIONS=64

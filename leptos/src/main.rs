@@ -1,13 +1,9 @@
 use leptos::prelude::*;
-use mimalloc::MiMalloc;
 use leptos_axum::{LeptosRoutes, generate_route_list};
 use leptos_router::{
     components::{Route, Router, Routes},
     path,
 };
-
-#[global_allocator]
-static GLOBAL: MiMalloc = MiMalloc;
 
 #[component]
 fn Row(index: u32) -> impl IntoView {
@@ -60,7 +56,7 @@ fn required_env(name: &str) -> String {
     }
 }
 
-#[tokio::main(flavor = "current_thread")]
+#[tokio::main]
 async fn main() {
     let options = LeptosOptions::builder().output_name("bench-leptos").build();
     let routes = generate_route_list(App);
